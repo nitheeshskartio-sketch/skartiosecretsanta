@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Secret Santa – What Do You Wish For?</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="snow" aria-hidden="true"></div>
+    <svg class="garland" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 8 Q150 58 300 8 T600 8 T900 8 T1200 8" fill="none" stroke="#c9a24a" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>
+      <g class="bulbs">
+        <circle cx="150" cy="33" r="7" fill="#d8434b"/><circle cx="450" cy="33" r="7" fill="#e7c66b"/>
+        <circle cx="750" cy="33" r="7" fill="#d8434b"/><circle cx="1050" cy="33" r="7" fill="#e7c66b"/>
+        <circle cx="300" cy="8" r="5" fill="#fbf6ec"/><circle cx="600" cy="8" r="5" fill="#fbf6ec"/><circle cx="900" cy="8" r="5" fill="#fbf6ec"/>
+      </g>
+    </svg>
+
+    <div class="hero-inner">
+      <p class="eyebrow">✦ Skartio Secret Santa 2026 ✦</p>
+      <h1>🎅 Secret Santa – <span>What Do You Wish For?</span></h1>
+      <p class="subtitle">A little hint for your Secret Santa! Add your wishlist and help your Santa find the perfect gift.</p>
+      <button class="btn btn-gold" id="addWishlistBtn">
+        <span aria-hidden="true">🎁</span> Add / Edit My Wishlist
+      </button>
+    </div>
+
+    <section class="stats" aria-label="Wishlist progress">
+      <div class="stat"><span class="stat-num" id="statTotal">–</span><span class="stat-label">Participants</span></div>
+      <div class="stat"><span class="stat-num" id="statDone">–</span><span class="stat-label">Wishlists shared</span></div>
+      <div class="stat"><span class="stat-num" id="statPending">–</span><span class="stat-label">Still pending</span></div>
+    </section>
+    <div class="progress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+  </header>
+
+  <main>
+    <div class="section-head">
+      <h2>The Gift List <span class="sparkle" aria-hidden="true">✶</span></h2>
+      <div class="filters" role="tablist" aria-label="Filter members">
+        <button class="chip active" data-filter="all" role="tab" aria-selected="true">All</button>
+        <button class="chip" data-filter="done" role="tab" aria-selected="false">Shared</button>
+        <button class="chip" data-filter="pending" role="tab" aria-selected="false">Pending</button>
+      </div>
+    </div>
+    <div class="grid" id="memberGrid" aria-live="polite">
+      <p class="loading">Warming up the sleigh…</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>Made with <span aria-hidden="true">❤️</span> for Skartio · Ho ho ho! <span aria-hidden="true">🎄</span></p>
+  </footer>
+
+  <!-- View wishlist -->
+  <dialog id="viewDialog" class="modal">
+    <div class="modal-card">
+      <button class="close" data-close aria-label="Close">×</button>
+      <div id="viewContent"></div>
+    </div>
+  </dialog>
+
+  <!-- Add / edit wishlist -->
+  <dialog id="editDialog" class="modal">
+    <div class="modal-card modal-wide">
+      <button class="close" data-close aria-label="Close">×</button>
+
+      <!-- Step 1: who are you? -->
+      <form id="identifyForm" class="step" autocomplete="off">
+        <h3 class="modal-title">🎁 Add My Wishlist</h3>
+        <p class="muted">Pick your name. You'll use a 4‑digit PIN so only you can edit your wishlist.</p>
+
+        <label class="field">
+          <span>Member name</span>
+          <select id="memberSelect" required>
+            <option value="">— Select your name —</option>
+          </select>
+        </label>
+
+        <div id="pinArea" hidden>
+          <p class="pin-hint" id="pinHint"></p>
+          <div class="pin-row">
+            <label class="field">
+              <span id="pinLabel">PIN</span>
+              <input id="pinInput" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="••••" required />
+            </label>
+            <label class="field" id="pinConfirmWrap" hidden>
+              <span>Confirm PIN</span>
+              <input id="pinConfirm" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="••••" />
+            </label>
+          </div>
+        </div>
+
+        <p class="error" id="identifyError" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+          <button type="submit" class="btn btn-red">Continue →</button>
+        </div>
+      </form>
+
+      <!-- Step 2: the wishlist -->
+      <form id="wishlistForm" class="step" hidden autocomplete="off">
+        <h3 class="modal-title" id="wishlistFormTitle">🎁 My Wishlist</h3>
+
+        <fieldset class="block">
+          <legend>My Gift Wishlist</legend>
+          <p class="muted small">Add as many ideas as you like. Description and price are optional.</p>
+          <div id="itemsList" class="items-edit"></div>
+          <button type="button" class="btn btn-ghost btn-add" id="addItemBtn">＋ Add another gift idea</button>
+        </fieldset>
+
+        <label class="field">
+          <span>Things I Like</span>
+          <textarea id="likesInput" rows="2" maxlength="1000" placeholder="Hobbies, interests, favourite brands, colours…"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Things I Don't Want</span>
+          <textarea id="dislikesInput" rows="2" maxlength="1000" placeholder="e.g. perfumes, chocolates, mugs…"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Budget Preference <em>(optional)</em></span>
+          <input id="budgetInput" type="text" maxlength="100" placeholder="e.g. ₹500–₹1,000" />
+        </label>
+
+        <label class="field">
+          <span>Additional Notes <em>(optional)</em></span>
+          <textarea id="notesInput" rows="2" maxlength="1000" placeholder="Sizes, allergies, anything your Santa should know…"></textarea>
+        </label>
+
+        <p class="error" id="wishlistError" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+          <button type="submit" class="btn btn-red" id="saveBtn">Save My Wishlist ✨</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <template id="itemTemplate">
+    <div class="item-row">
+      <span class="item-num"></span>
+      <div class="item-fields">
+        <input class="item-name" type="text" maxlength="120" placeholder="Gift idea (e.g. Wireless earbuds)" />
+        <div class="item-sub">
+          <input class="item-desc" type="text" maxlength="500" placeholder="Description / link (optional)" />
+          <input class="item-price" type="text" maxlength="60" placeholder="Price (optional)" />
+        </div>
+      </div>
+      <button type="button" class="remove-item" aria-label="Remove this gift idea" title="Remove">✕</button>
+    </div>
+  </template>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
