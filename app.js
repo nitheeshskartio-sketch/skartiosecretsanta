@@ -2,11 +2,12 @@
   'use strict';
 
   // The fixed list of participants. No one else can be added.
+  // Sorted alphabetically, so cards and the name dropdown are always A–Z.
   const MEMBERS = [
     'Luke', 'Nitheesh', 'Sherin', 'Anushya', 'Sujith', 'Vishnu', 'Suhana',
     'Maya', 'Mishal', 'Ragin', 'Nithin', 'Irshad', 'Nazeer', 'Seydali',
-    'Abin', 'Shiju', 'Sudheeran', 'Chinmayee',
-  ];
+    'Abin', 'Shiju', 'Sudheeran', 'Chinmayee', 'Vineeth',
+  ].sort((a, b) => a.localeCompare(b));
   const CONFIG = window.WISHLIST_CONFIG || {};
 
   // ───────────────────────── Storage ─────────────────────────
