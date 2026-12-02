@@ -3,6 +3,7 @@
 A static website (`index.html`, `styles.css`, `app.js`, `config.js`) where the 18 participants share gift wishlists for their Secret Santa. Wishlists are stored in a shared **Firebase Firestore** database, so everyone sees the same, always up-to-date information.
 
 - Fixed member list (no new members can be added); edit `MEMBERS` in `app.js` if ever needed.
+- Up to 3 gift ideas per person.
 - One wishlist per member (stored under their name), so duplicates are impossible.
 - Each member protects their wishlist with a 4‑digit PIN, chosen the first time they save. The PIN is stored (hashed, never in plain text) in Firebase with their wishlist, so it works from any device.
 - Live updates: when anyone saves, every open page refreshes automatically.
@@ -21,7 +22,7 @@ A static website (`index.html`, `styles.css`, `app.js`, `config.js`) where the 1
          allow read: if true;
          allow write: if request.resource.data.items is list
                       && request.resource.data.items.size() > 0
-                      && request.resource.data.items.size() <= 25
+                      && request.resource.data.items.size() <= 3
                       && request.resource.data.pinHash is string
                       // once a PIN is set, it can't be replaced from the website
                       && (resource == null

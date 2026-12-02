@@ -8,6 +8,7 @@
     'Abin', 'Shiju', 'Sudheeran', 'Chinmayee',
   ];
   const CONFIG = window.WISHLIST_CONFIG || {};
+  const MAX_GIFTS = 3;   // each person can list at most 3 gift ideas
 
   // ───────────────────────── Storage ─────────────────────────
   // Both stores expose: init(), subscribe(cb), get(name), put(name, record).
@@ -153,7 +154,7 @@
 
     grid.replaceChildren(...list.map((name, i) => {
       const done = isSubmitted(name);
-      const count = done ? wishlists[name].items.length : 0;
+      const count = done ? Math.min(wishlists[name].items.length, MAX_GIFTS) : 0;
       const card = el('article', { class: `card ${done ? 'done' : 'pending'}` },
         avatar(name),
         el('h3', { text: name }),
@@ -208,7 +209,7 @@
       return;
     }
 
-    const gifts = el('ul', { class: 'gift-list' }, rec.items.map((it, i) => {
+    const gifts = el('ul', { class: 'gift-list' }, rec.items.slice(0, MAX_GIFTS).map((it, i) => {
       const li = el('li', { class: 'gift' },
         el('span', { class: 'gift-icon', text: ['🎁', '🎀', '⭐', '🧸', '🎄'][i % 5] }),
         el('div', { class: 'gift-body' },
@@ -314,11 +315,16 @@
     renumber();
     return row;
   }
+  // Renumbers rows and hides "Add another" once the 3-gift limit is reached.
   function renumber() {
-    [...$('#itemsList').children].forEach((r, i) => { $('.item-num', r).textContent = i + 1; });
+    const rows = [...$('#itemsList').children];
+    rows.forEach((r, i) => { $('.item-num', r).textContent = i + 1; });
+    const full = rows.length >= MAX_GIFTS;
+    $('#addItemBtn').hidden = full;
+    $('#giftLimitNote').hidden = !full;
   }
   $('#addItemBtn').addEventListener('click', () => {
-    if ($('#itemsList').children.length >= 25) { toast('That\'s a lot of wishes! Max 25 ideas.'); return; }
+    if ($('#itemsList').children.length >= MAX_GIFTS) return;
     $('.item-name', addItemRow()).focus();
   });
 
@@ -326,7 +332,7 @@
     rec = rec || {};
     $('#wishlistFormTitle').textContent = `🎁 ${name}'s Wishlist`;
     $('#itemsList').replaceChildren();
-    const items = rec.items && rec.items.length ? rec.items : [{}];
+    const items = rec.items && rec.items.length ? rec.items.slice(0, MAX_GIFTS) : [{}];
     items.forEach(addItemRow);
     $('#likesInput').value = rec.likes || '';
     $('#dislikesInput').value = rec.dislikes || '';
@@ -342,7 +348,7 @@
       name: $('.item-name', r).value.trim().slice(0, 120),
       description: $('.item-desc', r).value.trim().slice(0, 500),
       price: $('.item-price', r).value.trim().slice(0, 60),
-    })).filter((it) => it.name);
+    })).filter((it) => it.name).slice(0, MAX_GIFTS);
     if (!items.length) { err.textContent = 'Add at least one gift idea.'; return; }
 
     const btn = $('#saveBtn');
