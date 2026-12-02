@@ -5,7 +5,7 @@
   const MEMBERS = [
     'Luke', 'Nitheesh', 'Sherin', 'Anushya', 'Sujith', 'Vishnu', 'Suhana',
     'Maya', 'Mishal', 'Ragin', 'Nithin', 'Irshad', 'Nazeer', 'Seydali',
-    'Abin', 'Shiju', 'Sudheeran',
+    'Abin', 'Shiju', 'Sudheeran', 'Chinmayee',
   ];
   const CONFIG = window.WISHLIST_CONFIG || {};
 
@@ -101,9 +101,12 @@
   const colorClass = (name) => `c${MEMBERS.indexOf(name) % 4}`;
   const isSubmitted = (name) => !!(wishlists[name] && wishlists[name].items && wishlists[name].items.length);
 
+  // Profile photo from images/<name>.webp; falls back to coloured initials if missing.
   function avatar(name) {
+    const img = el('img', { src: `images/${name.toLowerCase()}.webp`, alt: '', loading: 'lazy', decoding: 'async' });
+    img.addEventListener('error', () => img.remove());
     return el('div', { class: `avatar ${colorClass(name)}`, 'aria-hidden': 'true' },
-      initials(name), el('span', { class: 'hat', text: '🎅' }));
+      initials(name), img, el('span', { class: 'hat', text: '🎅' }));
   }
 
   // Renders text, turning http(s) links into safe anchors.

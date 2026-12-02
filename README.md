@@ -1,6 +1,6 @@
 # 🎅 Skartio Secret Santa – Wishlist
 
-A static website (`index.html`, `styles.css`, `app.js`, `config.js`) where the 17 participants share gift wishlists for their Secret Santa. Wishlists are stored in a shared **Firebase Firestore** database, so everyone sees the same, always up-to-date information.
+A static website (`index.html`, `styles.css`, `app.js`, `config.js`) where the 18 participants share gift wishlists for their Secret Santa. Wishlists are stored in a shared **Firebase Firestore** database, so everyone sees the same, always up-to-date information.
 
 - Fixed member list (no new members can be added); edit `MEMBERS` in `app.js` if ever needed.
 - One wishlist per member (stored under their name), so duplicates are impossible.
